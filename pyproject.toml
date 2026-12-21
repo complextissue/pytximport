@@ -43,12 +43,12 @@ dependencies = [
   "pandas>=2.3",
   "pybiomart==0.2",
   # for debug logging (referenced from the issue template)
-  "session-info2",
+  "session-info2>=0.1.1",
   "tqdm>=4.66",
   "xarray>=2025.1",
 ]
-optional-dependencies.biocpy = [ "biocframe", "dolomite", "dolomite-se", "summarizedexperiment" ]
-optional-dependencies.pyarrow = [ "pyarrow" ]
+optional-dependencies.biocpy = [ "biocframe>=0.7", "dolomite>=0.1", "dolomite-se>=0.3", "summarizedexperiment>=0.6" ]
+optional-dependencies.pyarrow = [ "pyarrow>=19" ]
 # https://docs.pypi.org/project_metadata/#project-urls
 urls.Documentation = "https://pytximport.complextissue.com/"
 urls.Homepage = "https://github.com/complextissue/pytximport"
@@ -61,8 +61,8 @@ dev = [
 ]
 test = [
   "coverage>=7.10",
-  "pytest",
-  "pytest-cov",     # For VS Code’s coverage functionality
+  "pytest>=9",
+  "pytest-cov>=6.1", # For VS Code’s coverage functionality
 ]
 doc = [
   "ipykernel",
@@ -102,11 +102,14 @@ envs.hatch-test.matrix = [
   { deps = [ "stable" ], python = [ "3.13", "3.14" ] },
   # Test the newest supported Python version also with pre-release deps
   { deps = [ "pre" ], python = [ "3.14" ] },
+  # Test the lowest supported Python version with the lowest allowed versions of all direct dependencies (SPEC 0)
+  { deps = [ "min" ], python = [ "3.13" ] },
 ]
 # If the matrix variable `deps` is set to "pre",
 # set the environment variable `UV_PRERELEASE` to "allow".
 envs.hatch-test.overrides.matrix.deps.env-vars = [
   { value = "allow", key = "UV_PRERELEASE", if = [ "pre" ] },
+  { value = "lowest-direct", key = "UV_RESOLUTION", if = [ "min" ] },
 ]
 envs.hatch-test.dependency-groups = [ "dev", "test" ]
 

@@ -10,6 +10,13 @@ Release notes for versions up to 0.13.0 are available on the [GitHub releases pa
 [semantic versioning]: https://semver.org/
 [github releases page]: https://github.com/complextissue/pytximport/releases
 
+## [Unreleased]
+
+### Changed
+
+- The optional dependencies now have lower bounds (`pyarrow>=19`, `biocframe>=0.7`, `summarizedexperiment>=0.6`, `dolomite>=0.1`, `dolomite-se>=0.3`), and `session-info2>=0.1.1` is required. Older releases either cannot be installed on Python 3.13 or do not work with pytximport.
+- CI now also runs the tests with the lowest allowed version of every direct dependency, so that the minimum versions stated in the package metadata stay correct.
+
 ## [0.14.0] - 2026-12-21
 
 ### Fixed
