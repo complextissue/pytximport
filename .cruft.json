@@ -1,0 +1,48 @@
+{
+  "template": "https://github.com/scverse/cookiecutter-scverse",
+  "commit": "8e1c494aa19f550fd32ac588430126f24c7effbc",
+  "checkout": null,
+  "context": {
+    "cookiecutter": {
+      "project_name": "pytximport",
+      "package_name": "pytximport",
+      "project_description": "Python implementation of tximport to transform transcript counts from transcriptome mapping tools into gene count estimations.",
+      "author_full_name": "Malte Kuehl",
+      "author_email": "malte.kuehl@clin.au.dk",
+      "github_user": "complextissue",
+      "github_repo": "pytximport",
+      "license": "GNU General Public License Version 3",
+      "ide_integration": true,
+      "issue_categorization": "labels",
+      "_copy_without_render": [
+        ".github/workflows/build.yaml",
+        ".github/workflows/test.yaml",
+        "docs/_templates/autosummary/**.rst"
+      ],
+      "_exclude_on_template_update": [
+        "CHANGELOG.md",
+        "LICENSE",
+        "README.md",
+        "docs/api.md",
+        "docs/api/**",
+        "docs/citation.md",
+        "docs/index.md",
+        "docs/installation.md",
+        "docs/notebooks/example.ipynb",
+        "docs/quickstart.md",
+        "docs/references.bib",
+        "docs/references.md",
+        "src/**",
+        "tests/**"
+      ],
+      "_render_devdocs": false,
+      "_jinja2_env_vars": {
+        "lstrip_blocks": true,
+        "trim_blocks": true
+      },
+      "_template": "https://github.com/scverse/cookiecutter-scverse",
+      "_commit": "8e1c494aa19f550fd32ac588430126f24c7effbc"
+    }
+  },
+  "directory": null
+}

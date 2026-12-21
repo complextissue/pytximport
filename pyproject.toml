@@ -1,171 +1,200 @@
 [build-system]
-requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["pytximport"]
-
-[tool.hatch.build.targets.sdist]
-exclude = ["docs/*", "test/*", "benchmark/*", "rpgn/*", ".venv/*", ".mypy_cache/*", ".pytest_cache/*", ".pybiomart.sqlite"]
+requires = [ "hatchling" ]
 
 [project]
 name = "pytximport"
-version = "0.13.0"
-description = "pytximport is Python implementation of `tximport` to transform transcript counts from transcriptome mapping tools into gene count estimations."
-requires-python = ">=3.11"
+version = "0.14.0"
+description = """\
+  Python implementation of tximport to transform transcript counts from transcriptome mapping tools into gene count \
+  estimations.\
+  """
+readme = "README.md"
 license = { file = "LICENSE" }
-authors = [{ name = "Malte Kuehl", email = "malte.kuehl@clin.au.dk" }]
-readme = { file = "README.md", content-type = "text/markdown" }
+maintainers = [
+  { name = "Malte Kuehl", email = "malte.kuehl@clin.au.dk" },
+]
+authors = [
+  { name = "Malte Kuehl" },
+]
+# Supported Python and core dependency versions follow SPEC 0: https://scientific-python.org/specs/spec-0000/
+requires-python = ">=3.13"
 classifiers = [
-    "Development Status :: 4 - Beta",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
-    "Intended Audience :: Science/Research",
-    "Intended Audience :: Healthcare Industry",
-    "Natural Language :: English",
-    "Typing :: Typed",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Operating System :: OS Independent",
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Healthcare Industry",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Typing :: Typed",
 ]
 dependencies = [
-    "anndata>=0.11.0",
-    "click>=8.0.0,<9",
-    "click_default_group>=1.2.0,<2",
-    "flox>=0.10.0,<0.11.0",
-    "h5py>=3.0.0,<4",
-    "numpy>=2.0.0,<3",
-    "pandas>=2.2.0,<4",
-    "pybiomart==0.2.0",
-    "tqdm>=4.0.0,<5",
-    "xarray>=2024.0.0",
+  "anndata>=0.11",
+  "click>=8",
+  "click-default-group>=1.2",
+  "flox>=0.10",
+  "h5py>=3.12",
+  "numpy>=2.3",
+  "pandas>=2.3",
+  "pybiomart==0.2",
+  # for debug logging (referenced from the issue template)
+  "session-info2",
+  "tqdm>=4.66",
+  "xarray>=2025.1",
 ]
+optional-dependencies.biocpy = [ "biocframe", "dolomite", "dolomite-se", "summarizedexperiment" ]
+optional-dependencies.pyarrow = [ "pyarrow" ]
+# https://docs.pypi.org/project_metadata/#project-urls
+urls.Documentation = "https://pytximport.complextissue.com/"
+urls.Homepage = "https://github.com/complextissue/pytximport"
+urls.Source = "https://github.com/complextissue/pytximport"
+scripts.pytximport = "pytximport:cli"
 
-[project.optional-dependencies]
-pyarrow = ["pyarrow"]
-biocpy = ["biocframe", "dolomite", "dolomite-se", "summarizedexperiment"]
+[dependency-groups]
 dev = [
-    "bandit",
-    "biocframe",
-    "certifi",
-    "coverage",
-    "decoupler",
-    "dolomite",
-    "dolomite-se",
-    "flit",
-    "furo",
-    "ipykernel",
-    "jupyter-client",
-    "jupyter-core",
-    "mypy==1.15.0",
-    "myst-parser",
-    "nbsphinx",
-    "pandas-stubs",
-    "pandoc",
-    "pre-commit",
-    "pyarrow",
-    "pydeseq2",
-    "pypath-omnipath",
-    "pytest",
-    "ruff==0.13.2",
-    "sphinx",
-    "sphinx-autoapi",
-    "sphinx-autodoc-typehints",
-    "sphinx-copybutton",
-    "sphinx-design",
-    "sphinx-rtd-theme",
-    "summarizedexperiment",
-    "types-tqdm",
+  "twine>=4.0.2",
+]
+test = [
+  "coverage>=7.10",
+  "pytest",
+  "pytest-cov",     # For VS Code’s coverage functionality
+]
+doc = [
+  "ipykernel",
+  "ipython",
+  "pandas",
+  "scverse-doc[full]>=0.5",
+  "scverse-misc[sphinx]>=0.1.8",
+  "sphinx-autodoc-typehints",
+  "sphinxcontrib-bibtex>=1",
+]
+typecheck = [
+  "mypy",
+  "pandas-stubs",
+  "types-tqdm",
 ]
 
-[project.scripts]
-pytximport = "pytximport:cli"
-
-[project.urls]
-Home = "https://github.com/complextissue/pytximport"
-Source = "https://github.com/complextissue/pytximport"
-Documentation = "https://pytximport.complextissue.com/en/stable/"
+[tool.hatch]
+build.targets.sdist.exclude = [ "/docs", "/tests" ]
+envs.default.installer = "uv"
+envs.default.dependency-groups = [ "dev" ]
+envs.docs.scripts.build = "sphinx-build -M html docs docs/_build -W {args}"
+envs.docs.scripts.clean = "git clean -fdX -- {args:docs}"
+envs.docs.scripts.open = "python -m webbrowser -t docs/_build/html/index.html"
+envs.docs.dependency-groups = [ "doc" ]
+envs.hatch-check-code.dependencies = [ "prek" ]
+envs.hatch-check-code.scripts.lint-check = "echo 'try `hatch check code --fix`'; false"
+envs.hatch-check-code.scripts.lint-fix = "prek run -a --no-group=format --no-group=typecheck"
+envs.hatch-check-fmt.dependencies = [ "prek" ]
+envs.hatch-check-fmt.scripts.format-check = "echo 'try `hatch check fmt --fix`'; false"
+envs.hatch-check-fmt.scripts.format-fix = "prek run -a --group=format --no-group=typecheck"
+envs.hatch-check-types.scripts.check = [ "mypy" ]
+envs.hatch-check-types.dependency-groups = [ "typecheck", "test" ]
+# The tests also cover the pyarrow-based import and the SummarizedExperiment output
+envs.hatch-test.features = [ "biocpy", "pyarrow" ]
+envs.hatch-test.matrix = [
+  # Test the lowest and highest supported Python versions with normal deps
+  { deps = [ "stable" ], python = [ "3.13", "3.14" ] },
+  # Test the newest supported Python version also with pre-release deps
+  { deps = [ "pre" ], python = [ "3.14" ] },
+]
+# If the matrix variable `deps` is set to "pre",
+# set the environment variable `UV_PRERELEASE` to "allow".
+envs.hatch-test.overrides.matrix.deps.env-vars = [
+  { value = "allow", key = "UV_PRERELEASE", if = [ "pre" ] },
+]
+envs.hatch-test.dependency-groups = [ "dev", "test" ]
 
 [tool.ruff]
-include = [
-    "pyproject.toml",
-    "docs/**/*.py",
-    "docs/**/*.ipynb",
-    "pytximport/**/*.py",
-    "test/**/*.py",
-]
-cache-dir = "~/.cache/ruff"
-exclude = [".venv"]
 line-length = 120
-
-[tool.ruff.lint]
-select = ["C4", "D", "I", "E4", "E7", "E9", "F", "N", "S"]
-ignore = [
-    "N802",
-    "N803",
-    "N806",
-    "E731",
-    "N815",
-    "E402",
-    "E203",
-    "F841",
-    "F811",
-    "C901",
-    "F401",
-    "S101",
+src = [ "src" ]
+extend-include = [ "*.ipynb" ]
+format.docstring-code-format = true
+lint.select = [
+  "B",      # flake8-bugbear
+  "BLE",    # flake8-blind-except
+  "C4",     # flake8-comprehensions
+  "D",      # pydocstyle
+  "E",      # Error detected by Pycodestyle
+  "F",      # Errors detected by Pyflakes
+  "I",      # isort
+  "RUF100", # Report unused noqa directives
+  "TID",    # flake8-tidy-imports
+  "UP",     # pyupgrade
+  "W",      # Warning detected by Pycodestyle
 ]
-fixable = ["ALL"]
-unfixable = []
-dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
-pydocstyle.convention = "google"
-mccabe.max-complexity = 7
-isort.case-sensitive = true
-isort.order-by-type = true
-
-[tool.ruff.format]
-docstring-code-format = true
-quote-style = "double"
-indent-style = "space"
-skip-magic-trailing-comma = false
-line-ending = "auto"
+lint.ignore = [
+  "B008", # Errors from function calls in argument defaults. These are fine when the result is immutable.
+  "D100", # Missing docstring in public module
+  "D104", # Missing docstring in public package
+  "D105", # __magic__ methods are often self-explanatory, allow missing docstrings
+  "D107", # Missing docstring in __init__
+  # Disable one in each pair of mutually incompatible rules
+  "D203", # We don’t want a blank line before a class docstring
+  "D213", # <> We want docstrings to start immediately after the opening triple quote
+  "D400", # first line should end with a period [Bug: doesn’t work with single-line docstrings]
+  "D401", # First line should be in imperative mood; try rephrasing
+  "E501", # line too long -> we accept long comment lines; formatter gets rid of long code lines
+  "E731", # Do not assign a lambda expression, use a def -> lambda expression assignments are convenient
+  "E741", # allow I, O, l as variable names -> I is the identity matrix
+]
+lint.per-file-ignores."*/__init__.py" = [ "F401" ]
+lint.per-file-ignores."docs/*" = [ "I" ]
+lint.per-file-ignores."tests/*" = [ "D" ]
+# pytximport uses Google-style docstrings
+lint.pydocstyle.convention = "google"
 
 [tool.mypy]
+# The tests are not type-checked yet, see the overrides below.
+files = [ "src" ]
+ignore_missing_imports = true
+warn_redundant_casts = true
 warn_return_any = true
 warn_unused_configs = true
-warn_redundant_casts = true
-disallow_untyped_defs = true
-python_version = "3.12"
-ignore_missing_imports = true
 
-[tool.pytest.ini_options]
-log_format = "%(asctime)s %(levelname)s %(message)s"
-log_date_format = "%Y-%m-%d %H:%M:%S"
-log_level = "WARN"
-log_cli = true
-
-markers = [
-    "no_github_ci: marks tests that should not be run on GitHub CI (deselect with '-m \"not no_github_ci\"')",
+# These modules predate the stricter type annotations of anndata >= 0.12 and pandas-stubs 3.
+# The errors are typing-only (e.g. `AnnData.X` being a union of array types) and should be fixed separately.
+[[tool.mypy.overrides]]
+module = [
+  "pytximport.core._tximport",
+  "pytximport.utils._filter_by_biotype",
+  "pytximport.utils._replace_missing_average_transcript_length",
+  "pytximport.utils._replace_transcript_ids_with_names",
 ]
+disable_error_code = [ "arg-type", "assignment", "index", "no-any-return", "operator", "union-attr" ]
 
-[tool.coverage.run]
-source = ["pytximport"]
-omit = ["*/test/*", "**/*/_cli.py"]
+[tool.pytest]
+addopts = [
+  "--import-mode=importlib", # allow using test files with same name
+]
+markers = [
+  "no_github_ci: marks tests that should not be run on GitHub CI (deselect with '-m \"not no_github_ci\"')",
+]
+strict = true
+testpaths = [ "tests" ]
 
-[tool.coverage.report]
-exclude_lines = [
-    "if __name__ == __main__:",
-    "if TYPE_CHECKING:",
-    "raise",
-    "except",
-    "warning",
-    "def __repr__",
-    "def __str__",
-    "file_path = Path",
-    "return None",
-] # don't complain if non-runnable code isn't run:
-ignore_errors = true
+[tool.coverage]
+run.source = [ "pytximport" ]
+run.omit = [
+  "**/test_*.py",
+]
+run.patch = [ "subprocess" ]
 
-[tool.coverage.html]
-directory = "docs/coverage_report"
+[tool.cruft]
+skip = [
+  ".git",
+  "tests",
+  "src/**/__init__.py",
+  "src/**/basic.py",
+  "docs/api.md",
+  "docs/api",
+  "docs/changelog.md",
+  "docs/references.bib",
+  "docs/references.md",
+  "docs/notebooks/example.ipynb",
+]
