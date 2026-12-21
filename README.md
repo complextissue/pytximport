@@ -19,14 +19,15 @@
 ## Manuscript & Documentation
 
 The pytximport manuscript can be accessed at: <https://doi.org/10.1093/bioinformatics/btae700>.
-Detailled documentation is made available at: [https://pytximport.complextissue.com](https://pytximport.complextissue.com/en/latest/start.html).
+Detailed documentation is available at: <https://pytximport.complextissue.com>.
 
 ## Installation
 
+`pytximport` requires Python 3.13 or newer.
 The recommended way to install `pytximport` is through Bioconda:
 
 ```bash
-mamba install -c bioconda pytximport
+mamba install -c conda-forge -c bioconda pytximport
 ```
 
 `pytximport` can also be installed via `pip` or added to your project via `uv`:
@@ -39,10 +40,10 @@ pip install pytximport
 uv add pytximport
 ```
 
-While not required, we recommend users also install `pyarrow` for faster import of tab-separated value-based quantification files:
+While not required, we recommend that you also install `pyarrow`, because it makes importing tab-separated quantification files (e.g. from salmon) faster:
 
 ```bash
-mamba install -c conda-forge pyarrow-core
+mamba install -c conda-forge pyarrow
 ```
 
 or:
@@ -50,6 +51,8 @@ or:
 ```bash
 pip install pyarrow
 ```
+
+If you want to export results as a `SummarizedExperiment` from the [BiocPy](https://github.com/BiocPy) ecosystem, install the optional dependencies with `pip install "pytximport[biocpy]"`.
 
 ## Quick Start
 
