@@ -9,6 +9,7 @@ from click_default_group import DefaultGroup
 
 from .core import tximport
 from .utils import create_transcript_gene_map_from_annotation
+from .utils._infer_separator import infer_separator
 
 
 @click.group(
@@ -244,7 +245,7 @@ def create_map(  # type: ignore  # pragma: no cover
     if not output_file.exists() or kwargs["output_path_overwrite"]:
         df.to_csv(
             kwargs["output_file"],
-            sep=("," if kwargs["output_file"].endswith(".csv") else "\t"),
+            sep=infer_separator(output_file),
             index=False,
         )
         log(25, f"Saved the transcript-to-gene mapping file to {kwargs['output_file']}.")

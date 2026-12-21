@@ -4,6 +4,7 @@ import anndata as ad
 import pandas as pd
 import xarray as xr
 
+from ._infer_separator import infer_separator
 from ._remove_transcript_version import remove_transcript_version
 
 
@@ -27,6 +28,7 @@ def replace_transcript_ids_with_names(
             transcript_name_map,
             header=0,
             engine="c",
+            sep=infer_separator(transcript_name_map),
             usecols=["transcript_id", "transcript_name"],
             dtype=str,
         )

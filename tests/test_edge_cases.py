@@ -3,9 +3,13 @@
 from pathlib import Path
 
 import pandas as pd
+import pytest
 import xarray as xr
+from click.testing import CliRunner
 
 from pytximport import tximport
+from pytximport._cli import cli
+from pytximport.utils import replace_transcript_ids_with_names
 
 
 def _write_salmon_file(file_path: Path, transcript_ids: list[str]) -> Path:
@@ -53,3 +57,60 @@ def test_transcript_gene_map_not_modified(tmp_path: Path) -> None:
     assert isinstance(result, xr.Dataset)
     assert sorted(result["gene_id"].values) == ["G1", "G2"]
     pd.testing.assert_frame_equal(transcript_gene_map, transcript_gene_map_before)
+
+
+@pytest.mark.parametrize("file_name", ["map.csv.gz", "map.CSV", "map.tsv.gz", "map.tsv"])
+def test_transcript_gene_map_separator(tmp_path: Path, file_name: str) -> None:
+    """Test that compressed and uppercase `.csv` mappings are read as comma-separated and others as tab-separated."""
+    salmon_file = _write_salmon_file(tmp_path / "quant.sf", ["T1", "T2", "T3"])
+    transcript_gene_map = pd.DataFrame(
+        {
+            "transcript_id": ["T1", "T2", "T3"],
+            "gene_id": ["G1", "G1", "G2"],
+        }
+    )
+    transcript_gene_map.to_csv(
+        tmp_path / file_name,
+        sep=("," if ".csv" in file_name.lower() else "\t"),
+        index=False,
+    )
+
+    result = tximport(
+        [salmon_file],
+        "salmon",
+        tmp_path / file_name,
+        output_type="xarray",
+    )
+
+    assert isinstance(result, xr.Dataset)
+    assert sorted(result["gene_id"].values) == ["G1", "G2"]
+
+    # The transcript name mapping is read with the same separator
+    transcript_name_map = transcript_gene_map.rename(columns={"gene_id": "transcript_name"})
+    transcript_name_map.to_csv(
+        tmp_path / file_name,
+        sep=("," if ".csv" in file_name.lower() else "\t"),
+        index=False,
+    )
+    transcript_data = tximport(
+        [salmon_file],
+        "salmon",
+        return_transcript_data=True,
+        output_type="xarray",
+    )
+
+    result = replace_transcript_ids_with_names(transcript_data, tmp_path / file_name)
+
+    assert isinstance(result, xr.Dataset)
+    assert list(result["transcript_id"].values) == ["G1", "G1", "G2"]
+
+
+def test_cli_create_map_compressed_csv(tmp_path: Path, annotation_file: Path) -> None:
+    """Test that the CLI writes a `.csv.gz` mapping comma-separated, as `tximport` expects."""
+    map_path = tmp_path / "map.csv.gz"
+
+    result = CliRunner().invoke(cli, ["create-map", "-i", str(annotation_file), "-o", str(map_path)])
+
+    assert result.exit_code == 0, result.output
+    transcript_gene_map = pd.read_csv(map_path, header=0)
+    assert list(transcript_gene_map.columns) == ["transcript_id", "gene_id"]
