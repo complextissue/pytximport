@@ -1,3 +1,4 @@
+import importlib.util
 from collections.abc import Callable
 from logging import log, warning
 from pathlib import Path
@@ -24,6 +25,36 @@ from pytximport.utils._infer_separator import infer_separator
 
 if TYPE_CHECKING:
     from summarizedexperiment import SummarizedExperiment
+
+
+def _read_transcript_gene_map(file_path: Path) -> pd.DataFrame:
+    """Read the `transcript_id` and `gene_id` columns of a transcript to gene mapping file.
+
+    The file is read with the pyarrow engine if pyarrow is installed, since it is much faster. If the pyarrow engine
+    fails, e.g., because some rows have more fields than the header, the file is read with the C engine, which accepts
+    such rows. For files that both engines can read, they give the same result.
+
+    Args:
+        file_path (Path): The path to the mapping, a comma-separated (.csv) or tab-separated file with a header,
+            optionally compressed.
+
+    Returns:
+        pd.DataFrame: The mapping with the `transcript_id` and `gene_id` columns.
+    """
+    read_kwargs: dict[str, Any] = {
+        "header": 0,
+        "sep": infer_separator(file_path),
+        "usecols": ["transcript_id", "gene_id"],
+        "dtype": {"transcript_id": str, "gene_id": str},
+    }
+
+    if importlib.util.find_spec("pyarrow") is not None:
+        try:
+            return pd.read_csv(file_path, engine="pyarrow", **read_kwargs)
+        except Exception as exception:  # noqa: BLE001
+            log(10, f"Reading the mapping with pyarrow failed ({exception}), reading it with the C engine instead.")
+
+    return pd.read_csv(file_path, engine="c", **read_kwargs)
 
 
 def tximport(
@@ -149,14 +180,7 @@ def tximport(
             raise FileNotFoundError(f"The transcript to gene mapping does not exist: {transcript_gene_map}")
 
         try:
-            transcript_gene_map = pd.read_csv(
-                transcript_gene_map,
-                header=0,
-                engine="c",
-                sep=infer_separator(transcript_gene_map),
-                usecols=["transcript_id", "gene_id"],
-                dtype={"transcript_id": str, "gene_id": str},
-            )
+            transcript_gene_map = _read_transcript_gene_map(transcript_gene_map)
         except Exception as exception:
             raise ValueError(f"Could not read the transcript to gene mapping: {exception}") from exception
 
@@ -346,10 +370,18 @@ def tximport(
                     if inferential_replicate_variance:
                         data_vars["variance"] = xr.DataArray(data=empty_array.copy(), dims=["transcript_id", "file"])
 
+                transcript_ids_sample = transcript_data_sample["transcript_id"]
+
+                if ignore_after_bar or ignore_transcript_version:
+                    # The ids are cleaned and set again after all files are read (see `ignore_after_bar` below), so
+                    # they are kept as Python strings until then. Converting them to a fixed-width numpy string array
+                    # first would be slow for many long ids.
+                    transcript_ids_sample = np.asarray(transcript_ids_sample, dtype=object)
+
                 transcript_data = xr.Dataset(
                     data_vars,
                     coords={
-                        "transcript_id": transcript_data_sample["transcript_id"],
+                        "transcript_id": transcript_ids_sample,
                         "file_path": list(file_paths),
                     },
                 )
@@ -450,23 +482,25 @@ def tximport(
     result_index = "transcript_id" if return_transcript_data else "gene_id"
     data_id_column = "transcript_id" if not gene_level else "gene_id"
 
+    # The ids are cleaned first and then set as the coordinate in a single step, because setting a coordinate is slow
+    # for many transcripts
+    ids = transcript_data.coords[data_id_column].values
+
     if ignore_after_bar:
         # Ignore the part of the transcript ID after the bar
         # Ids from custom importers may not be strings, so convert them like the built-in importers do
-        transcript_data.coords[data_id_column] = [
-            str(id).split("|")[0] for id in transcript_data.coords[data_id_column].values
-        ]
+        ids = [str(id).split("|", 1)[0] for id in ids]
 
     if ignore_transcript_version:
-        transcript_ids = transcript_data.coords["transcript_id"].values if not gene_level else None
-
-        # Ignore the transcript version in both the data and the transcript gene map
-        transcript_data, transcript_gene_map, transcript_ids = remove_transcript_version(  # type: ignore
+        # Ignore the transcript version in both the data and the transcript gene map. This also sets the coordinate.
+        transcript_data, transcript_gene_map, _ = remove_transcript_version(
             transcript_data,
             transcript_gene_map,
-            transcript_ids,  # type: ignore
+            ids,  # type: ignore[arg-type]
             id_column=data_id_column,
         )
+    elif ignore_after_bar:
+        transcript_data.coords[data_id_column] = ids
 
     if return_transcript_data:
         if counts_from_abundance is not None:

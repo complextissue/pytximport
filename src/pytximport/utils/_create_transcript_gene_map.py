@@ -104,6 +104,33 @@ def create_transcript_gene_map(
     return transcript_gene_map
 
 
+def _extract_attribute(attributes: Any, column: str) -> list[str]:
+    """Extract the value of one attribute from each attribute field of a GTF file.
+
+    Args:
+        attributes (Any): The attribute fields, e.g., `gene_id "ENSG00000228037"; gene_version "1";`.
+        column (str): The name of the attribute, e.g., `gene_id`.
+
+    Returns:
+        list[str]: The first value of the attribute in each field, or an empty string if the attribute is missing.
+    """
+    # Adopted from https://gist.github.com/rf-santos/22f521c62ca2f85ac9582bf0d91e4054
+    pattern = re.compile(rf'{column} "([^"]*)"')
+
+    values = []
+    for attribute in attributes:
+        match = pattern.search(attribute)
+
+        if match is not None:
+            values.append(match.group(1))
+        elif f'{column} "' in attribute:
+            raise ValueError(f"The `{column}` attribute is malformed in this line of the GTF file: {attribute}")
+        else:
+            values.append("")
+
+    return values
+
+
 def create_transcript_gene_map_from_annotation(
     file_path: str | Path,
     source_field: Literal["transcript_id", "transcript_name"] = "transcript_id",
@@ -200,11 +227,9 @@ def create_transcript_gene_map_from_annotation(
             "gene_name",
             "gene_biotype",
         ]
+        attributes = chunk["attribute"].to_numpy(dtype=object)
         for column in attribute_columns:
-            chunk[column] = chunk["attribute"].apply(
-                # Adopted from https://gist.github.com/rf-santos/22f521c62ca2f85ac9582bf0d91e4054
-                lambda x: re.findall(rf'{column} "([^"]*)"', x)[0] if rf'{column} "' in x else ""  # noqa: B023
-            )
+            chunk[column] = pd.Series(_extract_attribute(attributes, column), index=chunk.index)
 
         chunk = chunk.drop("attribute", axis=1)
 
