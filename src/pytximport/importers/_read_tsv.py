@@ -1,15 +1,15 @@
 import importlib.util
 from logging import warning
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike, DTypeLike
 from pandas._typing import DtypeArg
 
-from ..definitions import TranscriptData
-from ..utils._convert_counts_to_tpm import convert_counts_to_tpm
+from pytximport.definitions import TranscriptData
+from pytximport.utils._convert_counts_to_tpm import convert_counts_to_tpm
 
 
 def parse_dataframe(
@@ -120,9 +120,9 @@ def read_tsv(
         warning("pyarrow is not available, consider installing it to improve import performance.")
 
     # Never interpret strings such as "NA" or "nan" as missing values, e.g., in transcript ids.
-    # The pyarrow engine does not support `na_filter` (pandas>=3.1 raises a ValueError, earlier versions silently
-    # ignore it), so `keep_default_na=False` is used there instead, which yields the same result.
-    na_kwargs: dict[str, bool] = {"keep_default_na": False} if engine == "pyarrow" else {"na_filter": False}
+    # The pyarrow engine does not support the `na_filter` option (pandas>=3.1 raises a ValueError, earlier versions
+    # silently ignore it), so `keep_default_na=False` is used there instead, which yields the same result.
+    na_kwargs: dict[str, Any] = {"keep_default_na": False} if engine == "pyarrow" else {"na_filter": False}
 
     transcript_dataframe = pd.read_table(
         file_path,
@@ -132,7 +132,7 @@ def read_tsv(
         engine=engine,
         usecols=usecols,
         dtype=cast(DtypeArg, dtype),
-        **na_kwargs,  # type: ignore[arg-type]
+        **na_kwargs,
     )
 
     return parse_dataframe(
