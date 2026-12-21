@@ -48,9 +48,9 @@ def create_transcript_gene_map(  # noqa: D417
         host (str, optional): The host to use. Defaults to "http://www.ensembl.org".
         source_field (Literal["ensembl_transcript_id", "external_transcript_name"], optional): The identifier to get for
             each transcript id. Defaults to "ensembl_transcript_id".
-        target_field (Union[Literal["ensembl_gene_id", "external_gene_name", "external_transcript_name", "gene_biotype"]
-            , List[Literal["ensembl_gene_id", "external_gene_name", "external_transcript_name", "gene_biotype"]]],
-            optional): The corresponding identifier to get for each transcript. Defaults to "ensembl_gene_id".
+        target_field (Union[str, List[str]], optional): The corresponding identifier(s) to get for each transcript.
+            One or several of "ensembl_gene_id", "external_gene_name", "external_transcript_name" and "gene_biotype".
+            Defaults to "ensembl_gene_id".
         rename_columns (bool, optional): Whether to rename `ensembl_transcript_id` to `transcript_id`, `ensembl_gene_id`
             to `gene_id`, `external_gene_name` to `gene_name` if the gene id is also present or `gene_id` if no other
             gene id is present, and `external_transcript_name` to `transcript_name`. Defaults to True.
@@ -140,9 +140,8 @@ def create_transcript_gene_map_from_annotation(  # noqa: D417
         file_path (Union[str, Path]): The path to the GTF annotation file.
         source_field (Literal["transcript_id", "transcript_name"], optional): The identifier to get for each transcript
             id. Defaults to "transcript_id".
-        target_field (Union[ Literal["gene_id", "gene_name", "gene_biotype"], List[Literal["gene_id", "gene_name",
-            "gene_biotype"]], optional): The corresponding identifier(s) to get for each transcript.
-            Defaults to "gene_id".
+        target_field (Union[str, List[str]], optional): The corresponding identifier(s) to get for each transcript.
+            One or several of "gene_id", "gene_name" and "gene_biotype". Defaults to "gene_id".
         use_transcript_name_as_replacement_id (bool, optional): Whether to use the transcript name as the transcript id
             if the transcript id is missing. Defaults to True.
         use_gene_name_as_replacement_id (bool, optional): Whether to use the gene name as the gene id if the gene id is
