@@ -119,6 +119,11 @@ def read_tsv(
     if engine != "pyarrow":
         warning("pyarrow is not available, consider installing it to improve import performance.")
 
+    # Never interpret strings such as "NA" or "nan" as missing values, e.g., in transcript ids.
+    # The pyarrow engine does not support `na_filter` (pandas>=3.1 raises a ValueError, earlier versions silently
+    # ignore it), so `keep_default_na=False` is used there instead, which yields the same result.
+    na_kwargs: dict[str, bool] = {"keep_default_na": False} if engine == "pyarrow" else {"na_filter": False}
+
     transcript_dataframe = pd.read_table(
         file_path,
         header=0,
@@ -127,7 +132,7 @@ def read_tsv(
         engine=engine,
         usecols=usecols,
         dtype=cast(DtypeArg, dtype),
-        na_filter=False,
+        **na_kwargs,  # type: ignore[arg-type]
     )
 
     return parse_dataframe(
