@@ -2,7 +2,6 @@
 
 import os
 from pathlib import Path
-from typing import List
 
 import numpy as np
 import pandas as pd
@@ -67,7 +66,7 @@ def kallisto_file() -> Path:
 
 
 @pytest.fixture(scope="session")
-def kallisto_multiple_files() -> List[Path]:
+def kallisto_multiple_files() -> list[Path]:
     """Provide the path to multiple kallisto quantification files.
 
     These files are .tsv files and therefore also test that part of the kallisto importer.
@@ -102,7 +101,7 @@ def salmon_file_gzip() -> Path:
 
 
 @pytest.fixture(scope="session")
-def salmon_multiple_files() -> List[Path]:
+def salmon_multiple_files() -> list[Path]:
     """Create multiple salmon quantification files."""
     file_paths = []
     for i in range(3):
@@ -119,7 +118,7 @@ def piscem_file() -> Path:
 
 
 @pytest.fixture(scope="session")
-def fabry_disease_files() -> List[Path]:
+def fabry_disease_files() -> list[Path]:
     """Output the paths to the fabry disease files."""
     file_paths = []
     file_names = [

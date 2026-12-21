@@ -1,7 +1,6 @@
 """Test importing kallisto quantification files."""
 
 from pathlib import Path
-from typing import List
 
 import pandas as pd
 import xarray as xr
@@ -38,7 +37,7 @@ def test_kallisto(
 
 
 def test_multiple_kallisto(
-    kallisto_multiple_files: List[Path],
+    kallisto_multiple_files: list[Path],
     transcript_gene_mapping_human: pd.DataFrame,
 ) -> None:
     """Test importing kallisto quantification files.

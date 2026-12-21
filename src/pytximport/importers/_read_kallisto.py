@@ -1,6 +1,5 @@
 from logging import warning
 from pathlib import Path
-from typing import Optional, Union
 
 import numpy as np
 from h5py import File
@@ -11,7 +10,7 @@ from ._read_tsv import read_tsv
 
 
 def read_inferential_replicates_kallisto(
-    file_path: Union[str, Path],
+    file_path: str | Path,
 ) -> InferentialReplicates:
     """Read inferential replicates from a kallisto quantification file.
 
@@ -52,11 +51,11 @@ def read_inferential_replicates_kallisto(
 
 
 def read_kallisto(
-    file_path: Union[str, Path],
+    file_path: str | Path,
     id_column: str = "aux/ids",
     counts_column: str = "est_counts",
     length_column: str = "aux/eff_lengths",
-    abundance_column: Optional[str] = None,
+    abundance_column: str | None = None,
     inferential_replicates: bool = False,
     recompute_counts: bool = False,
 ) -> TranscriptData:

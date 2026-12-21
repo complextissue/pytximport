@@ -18,9 +18,7 @@ For a list of all biotypes, refer to GENCODE's biotype documentation: https://ww
 If you use a different reference/annotation, available biotypes may differ.
 """
 
-from typing import List
-
-GENCODE_PROTEIN_CODING: List[str] = [
+GENCODE_PROTEIN_CODING: list[str] = [
     "protein_coding",
     "nonsense_mediated_decay",
     "non_stop_decay",

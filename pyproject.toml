@@ -5,7 +5,10 @@ requires = [ "hatchling" ]
 [project]
 name = "pytximport"
 version = "0.13.0"
-description = "Python implementation of tximport to transform transcript counts from transcriptome mapping tools into gene count estimations."
+description = """\
+  Python implementation of tximport to transform transcript counts from transcriptome mapping tools into gene count \
+  estimations.\
+  """
 readme = "README.md"
 license = { file = "LICENSE" }
 maintainers = [
@@ -90,9 +93,11 @@ envs.hatch-check-code.scripts.lint-fix = "prek run -a --no-group=format --no-gro
 envs.hatch-check-fmt.dependencies = [ "prek" ]
 envs.hatch-check-fmt.scripts.format-check = "echo 'try `hatch check fmt --fix`'; false"
 envs.hatch-check-fmt.scripts.format-fix = "prek run -a --group=format --no-group=typecheck"
+envs.hatch-check-types.features = [ "biocpy", "pyarrow" ]
 envs.hatch-check-types.scripts.check = [ "mypy" ]
 envs.hatch-check-types.dependency-groups = [ "typecheck", "test" ]
-envs.hatch-check-types.features = [ "biocpy", "pyarrow" ]
+# The tests also cover the pyarrow-based import and the SummarizedExperiment output
+envs.hatch-test.features = [ "biocpy", "pyarrow" ]
 envs.hatch-test.matrix = [
   # Test the lowest and highest supported Python versions with normal deps
   { deps = [ "stable" ], python = [ "3.13", "3.15" ] },
@@ -105,8 +110,6 @@ envs.hatch-test.overrides.matrix.deps.env-vars = [
   { value = "allow", key = "UV_PRERELEASE", if = [ "pre" ] },
 ]
 envs.hatch-test.dependency-groups = [ "dev", "test" ]
-# The tests also cover the pyarrow-based import and the SummarizedExperiment output
-envs.hatch-test.features = [ "biocpy", "pyarrow" ]
 
 [tool.ruff]
 line-length = 120
@@ -149,20 +152,20 @@ lint.pydocstyle.convention = "google"
 
 [tool.mypy]
 files = [ "src", "tests" ]
+ignore_missing_imports = true
+warn_redundant_casts = true
 warn_return_any = true
 warn_unused_configs = true
-warn_redundant_casts = true
-ignore_missing_imports = true
 
 [tool.pytest]
 addopts = [
   "--import-mode=importlib", # allow using test files with same name
 ]
-strict = true
-testpaths = [ "tests" ]
 markers = [
   "no_github_ci: marks tests that should not be run on GitHub CI (deselect with '-m \"not no_github_ci\"')",
 ]
+strict = true
+testpaths = [ "tests" ]
 
 [tool.coverage]
 run.source = [ "pytximport" ]

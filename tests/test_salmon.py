@@ -1,7 +1,6 @@
 """Test importing salmon quantification files."""
 
 from pathlib import Path
-from typing import List
 
 import anndata as ad
 import pandas as pd
@@ -75,7 +74,7 @@ def test_salmon_gzip(
 
 
 def test_multiple_salmon(
-    salmon_multiple_files: List[Path],
+    salmon_multiple_files: list[Path],
     transcript_gene_mapping_mouse: pd.DataFrame,
 ) -> None:
     """Test importing salmon quantification files.

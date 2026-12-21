@@ -1,7 +1,6 @@
 """Test importing salmon quantification files."""
 
 from pathlib import Path
-from typing import List
 
 from summarizedexperiment import SummarizedExperiment
 
@@ -9,7 +8,7 @@ from pytximport import tximport
 
 
 def test_summarizedexperiment_replicates(
-    fabry_disease_files: List[Path],
+    fabry_disease_files: list[Path],
 ) -> None:
     """Test importing quantification files with inferential replicates with SummarizedExperiment output.
 

@@ -1,6 +1,7 @@
+from collections.abc import Callable
 from logging import warning
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import numpy as np
 import xarray as xr
@@ -8,11 +9,11 @@ from tqdm import tqdm
 
 
 def summarize_rsem_gene_data(
-    file_paths: Union[List[str], List[Path]],
+    file_paths: list[str] | list[Path],
     importer: Callable,
-    importer_kwargs: Dict[str, Any],
+    importer_kwargs: dict[str, Any],
     existence_optional: bool = False,
-) -> Tuple[Optional[xr.Dataset], List[int]]:
+) -> tuple[xr.Dataset | None, list[int]]:
     """Summarize gene-level RSEM quantification files.
 
     Args:
@@ -24,8 +25,8 @@ def summarize_rsem_gene_data(
     Return:
         xr.Dataset: The gene-level expression data.
     """
-    transcript_data: Optional[xr.Dataset] = None
-    file_paths_missing_idx: List[int] = []
+    transcript_data: xr.Dataset | None = None
+    file_paths_missing_idx: list[int] = []
 
     for file_idx, file_path in tqdm(enumerate(file_paths), desc="Reading quantification files"):
         try:

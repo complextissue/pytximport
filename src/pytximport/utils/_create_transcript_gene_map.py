@@ -1,22 +1,22 @@
 import re
 from logging import log, warning
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Union
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
 
 
-def create_transcript_gene_map(  # noqa: D417
+def create_transcript_gene_map(
     species: Literal["human", "mouse"] = "human",
     host: str = "http://www.ensembl.org",
     source_field: Literal["ensembl_transcript_id", "external_transcript_name"] = "ensembl_transcript_id",
-    target_field: Union[
-        Literal["ensembl_gene_id", "external_gene_name", "external_transcript_name", "gene_biotype"],
-        List[Literal["ensembl_gene_id", "external_gene_name", "external_transcript_name", "gene_biotype"]],
+    target_field: Literal["ensembl_gene_id", "external_gene_name", "external_transcript_name", "gene_biotype"]
+    | list[
+        Literal["ensembl_gene_id", "external_gene_name", "external_transcript_name", "gene_biotype"]
     ] = "ensembl_gene_id",
     rename_columns: bool = True,
-    **kwargs: Dict[str, Any],
+    **kwargs: dict[str, Any],
 ) -> pd.DataFrame:
     """Create a mapping from transcript ids to gene ids using the Ensembl Biomart.
 
@@ -72,7 +72,7 @@ def create_transcript_gene_map(  # noqa: D417
     elif species == "mouse":
         dataset = Dataset(name="mmusculus_gene_ensembl", host=host)
 
-    columns: List[str] = [source_field]
+    columns: list[str] = [source_field]
 
     if isinstance(target_field, list):
         columns = [*columns, *target_field]
@@ -104,17 +104,15 @@ def create_transcript_gene_map(  # noqa: D417
     return transcript_gene_map
 
 
-def create_transcript_gene_map_from_annotation(  # noqa: D417
-    file_path: Union[str, Path],
+def create_transcript_gene_map_from_annotation(
+    file_path: str | Path,
     source_field: Literal["transcript_id", "transcript_name"] = "transcript_id",
-    target_field: Union[
-        Literal["gene_id", "gene_name", "gene_biotype", "transcript_name"],
-        List[Literal["gene_id", "gene_name", "gene_biotype", "transcript_name"]],
-    ] = "gene_id",
+    target_field: Literal["gene_id", "gene_name", "gene_biotype", "transcript_name"]
+    | list[Literal["gene_id", "gene_name", "gene_biotype", "transcript_name"]] = "gene_id",
     use_transcript_name_as_replacement_id: bool = True,
     use_gene_name_as_replacement_id: bool = True,
     chunk_size: int = 100000,
-    **kwargs: Dict[str, Any],
+    **kwargs: dict[str, Any],
 ) -> pd.DataFrame:
     """Create a mapping from transcript ids to gene ids using a GTF annotation file.
 
@@ -202,7 +200,7 @@ def create_transcript_gene_map_from_annotation(  # noqa: D417
         for column in attribute_columns:
             chunk[column] = chunk["attribute"].apply(
                 # Adopted from https://gist.github.com/rf-santos/22f521c62ca2f85ac9582bf0d91e4054
-                lambda x: (re.findall(rf'{column} "([^"]*)"', x)[0] if rf'{column} "' in x else "")
+                lambda x: re.findall(rf'{column} "([^"]*)"', x)[0] if rf'{column} "' in x else ""
             )
 
         chunk = chunk.drop("attribute", axis=1)

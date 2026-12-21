@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional, Union
 
 import anndata as ad
 import pandas as pd
@@ -9,9 +8,9 @@ from ._remove_transcript_version import remove_transcript_version
 
 
 def replace_transcript_ids_with_names(
-    transcript_data: Union[ad.AnnData, xr.Dataset],
-    transcript_name_map: Union[pd.DataFrame, Union[str, Path]],
-) -> Union[ad.AnnData, xr.Dataset]:
+    transcript_data: ad.AnnData | xr.Dataset,
+    transcript_name_map: pd.DataFrame | str | Path,
+) -> ad.AnnData | xr.Dataset:
     """Replace transcript IDs with transcript names.
 
     Args:

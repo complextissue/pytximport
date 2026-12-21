@@ -1,7 +1,8 @@
+from collections.abc import Callable
 from logging import log, warning
 from pathlib import Path
 from time import time
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Literal, Optional, Union
+from typing import TYPE_CHECKING, Any, Literal, Union
 
 import anndata as ad
 import numpy as np
@@ -25,31 +26,31 @@ if TYPE_CHECKING:
 
 
 def tximport(
-    file_paths: Union[List[str], List[Path]],
+    file_paths: list[str] | list[Path],
     data_type: Literal["kallisto", "salmon", "sailfish", "oarfish", "piscem", "stringtie", "rsem", "tsv"] = "salmon",
-    transcript_gene_map: Optional[Union[pd.DataFrame, Union[str, Path]]] = None,
-    counts_from_abundance: Optional[Literal["scaled_tpm", "length_scaled_tpm", "dtu_scaled_tpm"]] = None,
+    transcript_gene_map: pd.DataFrame | str | Path | None = None,
+    counts_from_abundance: Literal["scaled_tpm", "length_scaled_tpm", "dtu_scaled_tpm"] | None = None,
     gene_level: bool = False,
     return_transcript_data: bool = False,
     inferential_replicates: bool = False,
-    inferential_replicate_transformer: Optional[Callable] = None,
+    inferential_replicate_transformer: Callable | None = None,
     inferential_replicate_variance: bool = False,
     ignore_transcript_version: bool = True,
     ignore_after_bar: bool = True,
-    id_column: Optional[str] = None,
-    counts_column: Optional[str] = None,
-    length_column: Optional[str] = None,
-    abundance_column: Optional[str] = None,
-    custom_importer: Optional[Callable] = None,
+    id_column: str | None = None,
+    counts_column: str | None = None,
+    length_column: str | None = None,
+    abundance_column: str | None = None,
+    custom_importer: Callable | None = None,
     existence_optional: bool = False,
-    read_length: Optional[int] = None,
+    read_length: int | None = None,
     # Arguments exclusive to the pytximport implementation
     output_type: Literal["xarray", "anndata", "summarizedexperiment"] = "anndata",
     output_format: Literal["csv", "h5ad", "summarizedexperiment"] = "csv",
-    output_path: Optional[Union[str, Path]] = None,
+    output_path: str | Path | None = None,
     output_path_overwrite: bool = False,
     return_data: bool = True,
-    biotype_filter: Optional[List[str]] = None,
+    biotype_filter: list[str] | None = None,
 ) -> Union[xr.Dataset, ad.AnnData, "SummarizedExperiment", None]:
     """Import transcript-level quantification files and convert them to gene-level expression estimates.
 
@@ -183,7 +184,7 @@ def tximport(
 
     # Match the data type with the required importer
     importer: Callable
-    importer_kwargs: Dict[str, Any] = {}
+    importer_kwargs: dict[str, Any] = {}
 
     if data_type == "kallisto":
         importer = read_kallisto
@@ -217,11 +218,9 @@ def tximport(
         importer = read_piscem
     elif data_type == "piscem":
         warning(
-            (
-                "Assuming a piscem-infer .quant file with columns: target_name, ecount, eeln, tpm. "
-                "This differs from the assumed columns in the original tximport package. "
-                "If you encounter issues, please provide the column names explicitly."
-            )
+            "Assuming a piscem-infer .quant file with columns: target_name, ecount, eeln, tpm. "
+            "This differs from the assumed columns in the original tximport package. "
+            "If you encounter issues, please provide the column names explicitly."
         )
 
         # Column names based on https://piscem-infer.readthedocs.io/en/latest/formats.html
@@ -301,8 +300,8 @@ def tximport(
     else:
         recompute_counts = False
 
-    transcript_data: Optional[xr.Dataset] = None
-    file_paths_missing_idx: List[int] = []
+    transcript_data: xr.Dataset | None = None
+    file_paths_missing_idx: list[int] = []
 
     # Iterate through the files, unless they are RSEM gene level counts
     if not (gene_level and data_type == "rsem"):
@@ -433,11 +432,9 @@ def tximport(
         )
     ):
         warning(
-            (
-                "RSEM seems to have been run with `--append-names`. "
-                "Removing the appended names. "
-                "Set `ignore_after_bar` to False to keep the appended names."
-            )
+            "RSEM seems to have been run with `--append-names`. "
+            "Removing the appended names. "
+            "Set `ignore_after_bar` to False to keep the appended names."
         )
         if not gene_level:
             transcript_data.coords["transcript_id"] = [
@@ -448,7 +445,7 @@ def tximport(
                 gene_id.split("_")[0] for gene_id in transcript_data.coords["gene_id"].values
             ]
 
-    result: Union[xr.Dataset, ad.AnnData]
+    result: xr.Dataset | ad.AnnData
     result_index = "transcript_id" if return_transcript_data else "gene_id"
     data_id_column = "transcript_id" if not gene_level else "gene_id"
 
@@ -552,7 +549,7 @@ def tximport(
             "length": result["length"].values.T,
             "abundance": result["abundance"].values.T,
         }
-        uns: Dict[str, Any] = {
+        uns: dict[str, Any] = {
             "counts_from_abundance": counts_from_abundance,
         }
 

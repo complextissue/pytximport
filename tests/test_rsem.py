@@ -1,7 +1,6 @@
 """Test importing RSEM quantification files."""
 
 from pathlib import Path
-from typing import List
 
 import pandas as pd
 import pytest
@@ -11,7 +10,7 @@ from pytximport import tximport
 
 
 def test_rsem(
-    rsem_files: List[Path],
+    rsem_files: list[Path],
     transcript_gene_mapping_human: pd.DataFrame,
 ) -> None:
     """Test importing RSEM quantification files.

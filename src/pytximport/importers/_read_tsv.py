@@ -1,7 +1,7 @@
 import importlib.util
 from logging import warning
 from pathlib import Path
-from typing import Literal, Optional, Union, cast
+from typing import Literal, cast
 
 import numpy as np
 import pandas as pd
@@ -17,7 +17,7 @@ def parse_dataframe(
     id_column: str,
     counts_column: str,
     length_column: str,
-    abundance_column: Optional[str] = None,
+    abundance_column: str | None = None,
     recompute_counts: bool = False,
 ) -> TranscriptData:
     """Parse a DataFrame with the transcript-level expression.
@@ -38,7 +38,7 @@ def parse_dataframe(
     assert id_column in transcript_dataframe.columns, f"Could not find the transcript id column `{id_column}`."
     assert length_column in transcript_dataframe.columns, f"Could not find the length column `{length_column}`."
 
-    counts: Optional[ArrayLike]
+    counts: ArrayLike | None
     if not recompute_counts:
         assert counts_column in transcript_dataframe.columns, f"Could not find the counts column `{counts_column}`."
 
@@ -74,11 +74,11 @@ def parse_dataframe(
 
 
 def read_tsv(
-    file_path: Union[str, Path],
+    file_path: str | Path,
     id_column: str,
     counts_column: str,
     length_column: str,
-    abundance_column: Optional[str] = None,
+    abundance_column: str | None = None,
     recompute_counts: bool = False,
 ) -> TranscriptData:
     """Read a quantification file in tsv format.

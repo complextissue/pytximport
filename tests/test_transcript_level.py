@@ -1,7 +1,6 @@
 """Test importing salmon quantification files."""
 
 from pathlib import Path
-from typing import List
 
 import anndata as ad
 import pandas as pd
@@ -78,7 +77,7 @@ def test_salmon_transcript_level(
 
 def test_dtu_scaled_tpm(
     salmon_file: Path,
-    salmon_multiple_files: List[Path],
+    salmon_multiple_files: list[Path],
     transcript_gene_mapping_human: pd.DataFrame,
     transcript_gene_mapping_mouse: pd.DataFrame,
 ) -> None:

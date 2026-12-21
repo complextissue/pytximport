@@ -1,13 +1,12 @@
 from logging import warning
 from pathlib import Path
-from typing import Union
 
 from ..definitions import TranscriptData
 from ._read_tsv import read_tsv
 
 
 def read_rsem(
-    file_path: Union[str, Path],
+    file_path: str | Path,
     id_column: str = "transcript_id",  # Or "gene_id" for gene-level quantification
     counts_column: str = "expected_count",
     length_column: str = "effective_length",

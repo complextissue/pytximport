@@ -3,13 +3,12 @@
 import os
 from pathlib import Path
 from time import time
-from typing import List
 
 from pytximport import tximport
 
 
 def test_export(
-    salmon_multiple_files: List[Path],
+    salmon_multiple_files: list[Path],
     transcript_gene_mapping_path_mouse: Path,
 ) -> None:
     """Test saving the output of the tximport function as a csv and h5ad file."""
@@ -32,7 +31,7 @@ def test_export(
         assert os.path.exists(f"./pytximport_cli_test_{current_time}.csv"), "Output file was not created."
 
         # Remove the temporary file
-        os.system(f"rm ./pytximport_cli_test_{current_time}.csv")  # nosec # noqa: S605
+        os.system(f"rm ./pytximport_cli_test_{current_time}.csv")  # nosec
 
     # Test saving as h5ad
     _ = tximport(
@@ -48,7 +47,7 @@ def test_export(
     assert os.path.exists(f"./pytximport_cli_test_{current_time}.h5ad"), "AnnData output file was not created."
 
     # Remove the temporary file
-    os.system(f"rm ./pytximport_cli_test_{current_time}.h5ad")  # nosec # noqa: S605
+    os.system(f"rm ./pytximport_cli_test_{current_time}.h5ad")  # nosec
 
     # Test saving as summarizedexperiment
     _ = tximport(
@@ -64,4 +63,4 @@ def test_export(
     assert os.path.isdir(f"./pytximport_cli_test_{current_time}"), "SummarizedExperiment output is not a directory."
 
     # Remove the temporary file
-    os.system(f"rm -r ./pytximport_cli_test_{current_time}")  # nosec # noqa: S605
+    os.system(f"rm -r ./pytximport_cli_test_{current_time}")  # nosec

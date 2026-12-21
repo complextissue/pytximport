@@ -15,7 +15,7 @@ By accessing this Website, accessible from complextissue.com, you are agreeing t
 
 ### 2. Use License
 
-Permission is granted to temporarily download one copy of the materials on pytximport's Website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:
+Permission is granted to temporarily download one copy of the materials on pytximport’s Website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:
 
 - modify or copy the materials;
 - use the materials for any commercial purpose or for any public display;
@@ -27,19 +27,19 @@ This will let pytximport to terminate upon violations of any of these restrictio
 
 ### 3. Disclaimer
 
-All the materials on pytximport's Website are provided "as is". pytximport makes no warranties, may it be expressed or implied, therefore negates all other warranties. Furthermore, pytximport does not make any representations concerning the accuracy or reliability of the use of the materials on its Website or otherwise relating to such materials or any sites linked to this Website.
+All the materials on pytximport’s Website are provided “as is”. pytximport makes no warranties, may it be expressed or implied, therefore negates all other warranties. Furthermore, pytximport does not make any representations concerning the accuracy or reliability of the use of the materials on its Website or otherwise relating to such materials or any sites linked to this Website.
 
 ### 4. Limitations
 
-pytximport or its suppliers will not be hold accountable for any damages that will arise with the use or inability to use the materials on pytximport's Website, even if pytximport or an authorize representative of this Website has been notified, orally or written, of the possibility of such damage. Some jurisdiction does not allow limitations on implied warranties or limitations of liability for incidental damages, these limitations may not apply to you.
+pytximport or its suppliers will not be hold accountable for any damages that will arise with the use or inability to use the materials on pytximport’s Website, even if pytximport or an authorize representative of this Website has been notified, orally or written, of the possibility of such damage. Some jurisdiction does not allow limitations on implied warranties or limitations of liability for incidental damages, these limitations may not apply to you.
 
 ### 5. Revisions and Errata
 
-The materials appearing on pytximport's Website may include technical, typographical, or photographic errors. pytximport will not promise that any of the materials in this Website are accurate, complete, or current. pytximport may change the materials contained on its Website at any time without notice. pytximport does not make any commitment to update the materials.
+The materials appearing on pytximport’s Website may include technical, typographical, or photographic errors. pytximport will not promise that any of the materials in this Website are accurate, complete, or current. pytximport may change the materials contained on its Website at any time without notice. pytximport does not make any commitment to update the materials.
 
 ### 6. Links
 
-pytximport has not reviewed all of the sites linked to its Website and is not responsible for the contents of any such linked site. The presence of any link does not imply endorsement by pytximport of the site. The use of any linked website is at the user's own risk.
+pytximport has not reviewed all of the sites linked to its Website and is not responsible for the contents of any such linked site. The presence of any link does not imply endorsement by pytximport of the site. The use of any linked website is at the user’s own risk.
 
 ### 7. Site Terms of Use Modifications
 
@@ -51,4 +51,4 @@ Please read our Privacy Policy.
 
 ### 9. Governing Law
 
-Any claim related to pytximport's Website shall be governed by the laws of de without regards to its conflict of law provisions.
+Any claim related to pytximport’s Website shall be governed by the laws of de without regards to its conflict of law provisions.

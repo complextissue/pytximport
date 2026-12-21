@@ -1,6 +1,5 @@
 from logging import log
 from pathlib import Path
-from typing import List, Optional, Union
 
 import anndata as ad
 import numpy as np
@@ -9,12 +8,12 @@ import xarray as xr
 
 
 def filter_by_biotype(
-    transcript_data: Union[xr.Dataset, ad.AnnData],
-    transcript_gene_map: Optional[Union[pd.DataFrame, Path, str]] = None,
-    biotype_filter: Optional[List[str]] = None,
+    transcript_data: xr.Dataset | ad.AnnData,
+    transcript_gene_map: pd.DataFrame | Path | str | None = None,
+    biotype_filter: list[str] | None = None,
     id_column: str = "transcript_id",
     recalculate_abundance: bool = False,
-) -> Union[xr.Dataset, ad.AnnData]:
+) -> xr.Dataset | ad.AnnData:
     """Filter the transcripts by biotype.
 
     This function filters the transcripts by biotype. The biotype is assumed to be present in the transcript_id

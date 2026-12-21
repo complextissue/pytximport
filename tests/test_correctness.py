@@ -1,7 +1,6 @@
 """Test importing salmon quantification files."""
 
 from pathlib import Path
-from typing import List
 
 import numpy as np
 import pandas as pd
@@ -11,7 +10,7 @@ from pytximport import tximport
 
 
 def test_correctness(
-    fabry_disease_files: List[Path],
+    fabry_disease_files: list[Path],
 ) -> None:
     """Test importing salmon quantification files.
 
@@ -166,7 +165,7 @@ def test_correctness_gene_level(
 
 
 def test_correctness_inferential_replicates(
-    fabry_disease_files: List[Path],
+    fabry_disease_files: list[Path],
 ) -> None:
     """Test importing salmon and kallisto quantification files with inferential replicates.
 

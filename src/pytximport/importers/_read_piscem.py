@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Literal, Union
 
 import numpy as np
 import pandas as pd
@@ -9,7 +8,7 @@ from ._read_tsv import read_tsv
 
 
 def read_inferential_replicates_piscem(
-    file_path: Union[str, Path],
+    file_path: str | Path,
 ) -> InferentialReplicates:
     """Read inferential replicates from a piscem quantification file.
 
@@ -47,7 +46,7 @@ def read_inferential_replicates_piscem(
 
 
 def read_piscem(
-    file_path: Union[str, Path],
+    file_path: str | Path,
     id_column: str = "target_name",
     counts_column: str = "ecount",
     length_column: str = "eeln",

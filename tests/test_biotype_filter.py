@@ -1,7 +1,6 @@
 """Test the cli function."""
 
 from pathlib import Path
-from typing import List
 
 import anndata as ad
 import numpy as np
@@ -12,7 +11,7 @@ from pytximport.utils import create_transcript_gene_map, filter_by_biotype
 
 
 def test_biotype_filter(
-    salmon_multiple_files: List[Path],
+    salmon_multiple_files: list[Path],
 ) -> None:
     """Test filtering an existing transcript- or gene-level AnnData object or xaarray Dataset by biotype."""
     transcript_gene_map_mouse = create_transcript_gene_map(

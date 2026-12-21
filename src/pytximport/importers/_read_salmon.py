@@ -2,7 +2,7 @@ import gzip
 import json
 import os
 from pathlib import Path
-from typing import Literal, Union
+from typing import Literal
 
 import numpy as np
 
@@ -11,7 +11,7 @@ from ._read_tsv import read_tsv
 
 
 def read_inferential_replicates_salmon(
-    file_path: Union[str, Path],
+    file_path: str | Path,
     aux_dir_name: Literal["aux_info", "aux"] = "aux_info",
 ) -> InferentialReplicates:
     """Read inferential replicates from a salmon quantification file.
@@ -33,7 +33,7 @@ def read_inferential_replicates_salmon(
     if not os.path.exists(cmd_info_path):
         raise ImportError("cmd_info.json not found.")
 
-    with open(cmd_info_path, "r") as f:
+    with open(cmd_info_path) as f:
         cmd_info = json.load(f)
 
     if "auxDir" in cmd_info:
@@ -94,7 +94,7 @@ def read_inferential_replicates_salmon(
 
 
 def read_salmon(
-    file_path: Union[str, Path],
+    file_path: str | Path,
     id_column: str = "Name",
     counts_column: str = "NumReads",
     length_column: str = "EffectiveLength",

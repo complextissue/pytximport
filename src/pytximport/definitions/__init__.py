@@ -15,20 +15,20 @@ class InferentialReplicates(TypedDict):
 class OmicData(TypedDict):
     """Omic-level expression data from multiple samples."""
 
-    abundance: Optional[ArrayLike]
-    counts: Optional[ArrayLike]
+    abundance: ArrayLike | None
+    counts: ArrayLike | None
     length: ArrayLike
 
-    inferential_replicates: Optional[InferentialReplicates]
+    inferential_replicates: InferentialReplicates | None
 
 
 class TranscriptData(OmicData):
     """Transcript-level expression data from multiple samples."""
 
-    transcript_id: List[str]
+    transcript_id: list[str]
 
 
 class GeneData(OmicData):
     """Gene-level expression data from multiple samples."""
 
-    gene_id: List[str]
+    gene_id: list[str]

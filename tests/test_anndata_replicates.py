@@ -1,7 +1,6 @@
 """Test importing salmon quantification files."""
 
 from pathlib import Path
-from typing import List
 
 import anndata as ad
 
@@ -9,7 +8,7 @@ from pytximport import tximport
 
 
 def test_anndata_replicates(
-    fabry_disease_files: List[Path],
+    fabry_disease_files: list[Path],
 ) -> None:
     """Test importing quantification files with inferential replicates with AnnData output.
 

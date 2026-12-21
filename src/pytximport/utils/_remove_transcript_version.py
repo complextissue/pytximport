@@ -1,15 +1,13 @@
-from typing import List, Optional, Tuple, Union
-
 import pandas as pd
 import xarray as xr
 
 
 def remove_transcript_version(
     transcript_data: xr.Dataset,
-    transcript_target_map: Optional[pd.DataFrame] = None,
-    transcript_ids: Optional[List[str]] = None,
+    transcript_target_map: pd.DataFrame | None = None,
+    transcript_ids: list[str] | None = None,
     id_column: str = "transcript_id",
-) -> Tuple[xr.Dataset, Union[pd.DataFrame, None], List[str]]:
+) -> tuple[xr.Dataset, pd.DataFrame | None, list[str]]:
     """Remove the transcript version from the transcript data and the transcript target map.
 
     Args:
