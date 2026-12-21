@@ -27,7 +27,8 @@ def replace_missing_average_transcript_length(
     length_filled = xr.where(all_nan_mask, length_gene_mean, length_filled)
 
     # Identify rows and lenghts with partial NaNs
-    genes_with_partial_nan = length["gene_id"].where(nan_rows & ~all_nan_mask, drop=True)
+    # Boolean indexing keeps the dtype of the gene ids, while `where(..., drop=True)` would cast integer ids to float
+    genes_with_partial_nan = length["gene_id"].isel(gene_id=(nan_rows & ~all_nan_mask).values)
     partial_nan_lengths = length.sel(gene_id=genes_with_partial_nan)
 
     # Calculate the geometric mean of the non-NaN values for each gene with partial NaNs

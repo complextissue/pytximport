@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
@@ -9,7 +10,7 @@ from click.testing import CliRunner
 
 from pytximport import tximport
 from pytximport._cli import cli
-from pytximport.utils import replace_transcript_ids_with_names
+from pytximport.utils import replace_missing_average_transcript_length, replace_transcript_ids_with_names
 
 
 def _write_salmon_file(file_path: Path, transcript_ids: list[str]) -> Path:
@@ -114,3 +115,28 @@ def test_cli_create_map_compressed_csv(tmp_path: Path, annotation_file: Path) ->
     assert result.exit_code == 0, result.output
     transcript_gene_map = pd.read_csv(map_path, header=0)
     assert list(transcript_gene_map.columns) == ["transcript_id", "gene_id"]
+
+
+def test_replace_missing_average_transcript_length_large_integer_ids() -> None:
+    """Test that missing lengths are replaced for integer gene ids that a float cannot represent exactly."""
+    gene_ids = np.array([2**60 + 1, 2**60 + 2, 2**60 + 3], dtype=np.int64)
+    length = xr.DataArray(
+        [
+            [100.0, np.nan, 400.0],  # Partially missing
+            [np.nan, np.nan, np.nan],  # Fully missing
+            [50.0, 60.0, 70.0],  # Complete
+        ],
+        dims=["gene_id", "file"],
+        coords={"gene_id": gene_ids},
+    )
+    length_gene_mean = xr.DataArray([250.0, 80.0, 60.0], dims=["gene_id"], coords={"gene_id": gene_ids})
+
+    length_filled = replace_missing_average_transcript_length(length, length_gene_mean)
+
+    # Partially missing lengths are replaced with the geometric mean of the gene's other lengths
+    np.testing.assert_allclose(
+        length_filled.values,
+        [[100.0, 200.0, 400.0], [80.0, 80.0, 80.0], [50.0, 60.0, 70.0]],
+    )
+    assert length_filled["gene_id"].dtype == np.int64
+    np.testing.assert_array_equal(length_filled["gene_id"].values, gene_ids)
