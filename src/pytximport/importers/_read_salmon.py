@@ -6,7 +6,8 @@ from typing import Literal
 
 import numpy as np
 
-from ..definitions import InferentialReplicates, TranscriptData
+from pytximport.definitions import InferentialReplicates, TranscriptData
+
 from ._read_tsv import read_tsv
 
 

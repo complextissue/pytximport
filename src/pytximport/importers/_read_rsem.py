@@ -1,7 +1,8 @@
 from logging import warning
 from pathlib import Path
 
-from ..definitions import TranscriptData
+from pytximport.definitions import TranscriptData
+
 from ._read_tsv import read_tsv
 
 

@@ -4,8 +4,9 @@ from pathlib import Path
 import numpy as np
 from h5py import File
 
-from ..definitions import InferentialReplicates, TranscriptData
-from ..utils._convert_counts_to_tpm import convert_counts_to_tpm
+from pytximport.definitions import InferentialReplicates, TranscriptData
+from pytximport.utils._convert_counts_to_tpm import convert_counts_to_tpm
+
 from ._read_tsv import read_tsv
 
 

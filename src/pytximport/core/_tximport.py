@@ -10,8 +10,8 @@ import pandas as pd
 import xarray as xr
 from tqdm import tqdm
 
-from ..importers import read_kallisto, read_piscem, read_rsem, read_salmon, read_tsv
-from ..utils import (
+from pytximport.importers import read_kallisto, read_piscem, read_rsem, read_salmon, read_tsv
+from pytximport.utils import (
     convert_abundance_to_counts,
     convert_counts_to_tpm,
     convert_transcripts_to_genes,
@@ -157,7 +157,7 @@ def tximport(
                 dtype={"transcript_id": str, "gene_id": str},
             )
         except Exception as exception:
-            raise ValueError(f"Could not read the transcript to gene mapping: {exception}")
+            raise ValueError(f"Could not read the transcript to gene mapping: {exception}") from exception
 
     if transcript_gene_map is not None:
         # Assert that transcript_id and gene_id are present in the mapping
@@ -570,11 +570,11 @@ def tximport(
         try:
             from biocframe import BiocFrame
             from summarizedexperiment import SummarizedExperiment
-        except ImportError:
+        except ImportError as exception:
             raise ImportError(
                 "To export data as SummarizedExperiment, please install the optional dependencies from BiocPy. "
                 "E.g.: `pip install pytximport[biocpy]`"
-            )
+            ) from exception
 
         warning("Support for the SummarizedExperiment output type is experimental.")
 
@@ -635,11 +635,11 @@ def tximport(
                 # to avoid a top level import to the summarizedexperiment package.
                 try:
                     count_data = result.assay("counts")
-                except Exception:
+                except Exception as exception:
                     raise Exception(
                         "Could not convert the SummarizedExperiment object to a DataFrame, to save as a CSV. "
                         "Please choose `summarizedexperiment` as the output format instead."
-                    )
+                    ) from exception
 
                 df_gene_data = pd.DataFrame(
                     data=count_data,
@@ -650,11 +650,11 @@ def tximport(
                 if isinstance(result, ad.AnnData):
                     try:
                         count_data = result.to_df().T
-                    except Exception:
+                    except Exception as exception:
                         raise Exception(
                             "Could not convert the AnnData object to a DataFrame, to save as a CSV. "
                             "Please choose `.h5ad` as the output format instead or `xarray` as the output type."
-                        )
+                        ) from exception
                 else:
                     count_data = result["counts"].to_pandas().values
 

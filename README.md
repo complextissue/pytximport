@@ -18,7 +18,7 @@
 
 ## Manuscript & Documentation
 
-The pytximport manuscript can be accessed at: [https://doi.org/10.1093/bioinformatics/btae700](https://doi.org/10.1093/bioinformatics/btae700).
+The pytximport manuscript can be accessed at: <https://doi.org/10.1093/bioinformatics/btae700>.
 Detailled documentation is made available at: [https://pytximport.complextissue.com](https://pytximport.complextissue.com/en/latest/start.html).
 
 ## Installation

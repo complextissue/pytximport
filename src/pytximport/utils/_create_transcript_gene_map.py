@@ -200,7 +200,7 @@ def create_transcript_gene_map_from_annotation(
         for column in attribute_columns:
             chunk[column] = chunk["attribute"].apply(
                 # Adopted from https://gist.github.com/rf-santos/22f521c62ca2f85ac9582bf0d91e4054
-                lambda x: re.findall(rf'{column} "([^"]*)"', x)[0] if rf'{column} "' in x else ""
+                lambda x: re.findall(rf'{column} "([^"]*)"', x)[0] if rf'{column} "' in x else ""  # noqa: B023
             )
 
         chunk = chunk.drop("attribute", axis=1)

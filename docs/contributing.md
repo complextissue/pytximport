@@ -269,7 +269,6 @@ See scanpy’s {doc}`scanpy:dev/documentation` for more information on how to wr
 [myst]: https://myst-parser.readthedocs.io/page/intro.html
 [myst-nb]: https://myst-nb.readthedocs.io/
 [numpydoc-napoleon]: https://www.sphinx-doc.org/page/usage/extensions/napoleon.html
-[numpydoc]: https://numpydoc.readthedocs.io/page/format.html
 [sphinx-autodoc-typehints]: https://github.com/tox-dev/sphinx-autodoc-typehints
 
 ### Tutorials with myst-nb and jupyter notebooks

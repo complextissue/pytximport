@@ -3,7 +3,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..definitions import InferentialReplicates, TranscriptData
+from pytximport.definitions import InferentialReplicates, TranscriptData
+
 from ._read_tsv import read_tsv
 
 
@@ -33,11 +34,11 @@ def read_inferential_replicates_piscem(
     try:
         # Pandas will attempt to use pyarrow by default with a fallback to fastparquet
         bootstrap_data = pd.read_parquet(file_path)
-    except ImportError:
+    except ImportError as exception:
         raise ImportError(
             "Could not read inferential replicates. "
             "Either pyarrow or fastparquet is required to read inferential replicates."
-        )
+        ) from exception
 
     return InferentialReplicates(
         variance=np.var(bootstrap_data.to_numpy(dtype=np.float64), axis=1, ddof=1),

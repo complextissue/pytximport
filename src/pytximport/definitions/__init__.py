@@ -1,6 +1,6 @@
 """Type definitions for internal use in `pytximport`."""
 
-from typing import Any, List, Optional, TypedDict
+from typing import Any, Optional, TypedDict
 
 from numpy.typing import ArrayLike
 
