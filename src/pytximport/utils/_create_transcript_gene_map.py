@@ -186,6 +186,9 @@ def create_transcript_gene_map_from_annotation(
         # See: https://www.ensembl.org/info/website/upload/gff.html
         chunk.columns = ["seqname", "source", "feature", "start", "end", "score", "strand", "frame", "attribute"]
 
+        # pandas reads an empty attribute column as NaN, so treat it like a line without any of the attributes
+        chunk["attribute"] = chunk["attribute"].fillna("")
+
         # Each attribute line looks like this:
         # gene_id ""; transcript_id ""; gene_name ""; gene_source ""; gene_biotype "";
         # transcript_name ""; transcript_source "";

@@ -20,6 +20,7 @@ from pytximport.utils import (
     remove_transcript_version,
     summarize_rsem_gene_data,
 )
+from pytximport.utils._infer_separator import infer_separator
 
 if TYPE_CHECKING:
     from summarizedexperiment import SummarizedExperiment
@@ -152,7 +153,7 @@ def tximport(
                 transcript_gene_map,
                 header=0,
                 engine="c",
-                sep=("," if transcript_gene_map.suffix == ".csv" else "\t"),
+                sep=infer_separator(transcript_gene_map),
                 usecols=["transcript_id", "gene_id"],
                 dtype={"transcript_id": str, "gene_id": str},
             )
@@ -451,8 +452,9 @@ def tximport(
 
     if ignore_after_bar:
         # Ignore the part of the transcript ID after the bar
+        # Ids from custom importers may not be strings, so convert them like the built-in importers do
         transcript_data.coords[data_id_column] = [
-            id.split("|")[0] for id in transcript_data.coords[data_id_column].values
+            str(id).split("|")[0] for id in transcript_data.coords[data_id_column].values
         ]
 
     if ignore_transcript_version:

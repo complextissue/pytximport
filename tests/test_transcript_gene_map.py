@@ -73,3 +73,20 @@ def test_transcript_to_gene_map_from_gtf_annotation(
 
     assert isinstance(df_transcript_to_gene, pd.DataFrame), "The output is not a DataFrame."
     assert df_transcript_to_gene.shape[1] == 2, "The output has the wrong number of columns."
+
+
+def test_transcript_to_gene_map_from_gtf_annotation_empty_attribute(tmp_path: Path) -> None:
+    """Test that a GTF line with an empty attribute column is skipped instead of raising an error."""
+    gtf_file = tmp_path / "annotation.gtf"
+    gtf_file.write_text(
+        'chr1\tsource\ttranscript\t1\t100\t.\t+\t.\tgene_id "G1"; transcript_id "T1";\n'
+        "chr1\tsource\ttranscript\t1\t100\t.\t+\t.\t\n"
+        'chr1\tsource\ttranscript\t1\t100\t.\t+\t.\tgene_id "G2"; transcript_id "T2";\n'
+    )
+
+    df_transcript_to_gene = create_transcript_gene_map_from_annotation(gtf_file)
+
+    pd.testing.assert_frame_equal(
+        df_transcript_to_gene,
+        pd.DataFrame({"transcript_id": ["T1", "T2"], "gene_id": ["G1", "G2"]}),
+    )
