@@ -1,6 +1,7 @@
 """Test edge cases of the inputs to `tximport` and its utility functions."""
 
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -140,3 +141,45 @@ def test_replace_missing_average_transcript_length_large_integer_ids() -> None:
     )
     assert length_filled["gene_id"].dtype == np.int64
     np.testing.assert_array_equal(length_filled["gene_id"].values, gene_ids)
+
+
+@pytest.mark.parametrize(
+    ("ignore_after_bar", "ignore_transcript_version"),
+    [(True, True), (True, False), (False, True)],
+)
+def test_integer_transcript_ids(tmp_path: Path, ignore_after_bar: bool, ignore_transcript_version: bool) -> None:
+    """Test that integer transcript ids from a custom importer are matched with the string ids of the mapping."""
+
+    def integer_id_importer(file_path: Path, **kwargs: Any) -> dict[str, Any]:
+        return {
+            "transcript_id": np.array([1, 2, 3]),
+            "abundance": np.array([2e5, 3e5, 5e5]),
+            "counts": np.array([20.0, 30.0, 50.0]),
+            "length": np.array([1000.0, 1000.0, 1000.0]),
+            "inferential_replicates": None,
+        }
+
+    transcript_gene_map = pd.DataFrame(
+        {
+            "transcript_id": ["1", "2", "3"],
+            "gene_id": ["G1", "G1", "G2"],
+        }
+    )
+
+    result = tximport(
+        [tmp_path / "quant.tsv"],
+        "tsv",
+        transcript_gene_map,
+        custom_importer=integer_id_importer,
+        id_column="id",
+        counts_column="counts",
+        length_column="length",
+        abundance_column="abundance",
+        ignore_after_bar=ignore_after_bar,
+        ignore_transcript_version=ignore_transcript_version,
+        output_type="xarray",
+    )
+
+    assert isinstance(result, xr.Dataset)
+    counts = result["counts"].to_pandas().iloc[:, 0]
+    assert counts.to_dict() == {"G1": 50.0, "G2": 50.0}
